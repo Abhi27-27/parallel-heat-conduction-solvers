@@ -1,0 +1,22 @@
+# build outputs
+01_finite_difference/solvers
+03_openmp_parallel/matvec_omp
+03_openmp_parallel/fem_solvers_omp
+04_mpi_domain_decomposition/jacobi_mpi
+*.o
+*.exe
+
+# course files and generated systems (not part of this repo)
+Kmat.txt
+Fvec.txt
+*.msh
+solver_results*.csv
+octave-workspace
+scaling_*.out
+__pycache__/
+
+# meshes and FEM systems built by make_fem_systems.sh, and the course programs
+02_fem_iterative_solvers/mesh/mesh*/
+02_fem_iterative_solvers/mesh/mshtofem*
+02_fem_iterative_solvers/mesh/fem
+02_fem_iterative_solvers/mesh/fem.c

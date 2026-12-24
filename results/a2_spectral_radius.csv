@@ -1,0 +1,7 @@
+mesh,nodes,quadrilaterals,size_factor,matrix,jacobi_spectral_radius,optimum_omega
+1,142,121,0.1,raw,0.943625,1.502612
+2,1340,1275,0.0312,raw,0.994494,1.810297
+3,9186,9017,0.012,raw,0.999198,1.923022
+1,142,121,0.1,symmetrised,0.961094,1.567125
+2,1340,1275,0.0312,symmetrised,0.995228,1.822193
+3,9186,9017,0.012,symmetrised,0.999242,1.925044
