@@ -1,4 +1,4 @@
-// Jacobi and Conjugate Gradient on the FEM matrices from Assignment 2, parallelised with OpenMP.
+// Jacobi and Conjugate Gradient on the FEM matrices from fem_solvers/, parallelised with OpenMP.
 // A is symmetrised, (A + A^T) / 2, so that CG converges, and stored in CSR format.
 // Both solvers start from x = 0 and stop when ||b - A x|| / ||b|| < 1e-5.
 // Each solver is timed on 1, 2, 4 and 8 threads; speed-up = T1 / Tp.

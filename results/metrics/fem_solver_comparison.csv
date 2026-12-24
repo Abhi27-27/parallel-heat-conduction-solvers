@@ -1,0 +1,46 @@
+storage,matrix,mesh,nodes,solver,iterations,time_s,status
+dense,raw,1,142,SOR (optimum),26,0.0011,converged
+dense,raw,1,142,Steepest descent,172,0.0020,converged
+dense,raw,1,142,Minimal residual,148,0.0017,converged
+dense,raw,1,142,CG,,0.7069,did not converge
+dense,raw,1,142,BiCGSTAB,,0.0010,breakdown
+dense,raw,2,1340,SOR (optimum),81,0.2769,converged
+dense,raw,2,1340,Steepest descent,1307,0.2037,converged
+dense,raw,2,1340,Minimal residual,1203,0.1856,converged
+dense,raw,2,1340,CG,,2.8385,did not converge
+dense,raw,2,1340,BiCGSTAB,,0.0024,breakdown
+dense,raw,3,9186,SOR (optimum),212,35.2383,converged
+dense,raw,3,9186,Steepest descent,8563,162.6085,converged
+dense,raw,3,9186,Minimal residual,7920,152.7929,converged
+dense,raw,3,9186,CG,,190.5980,did not converge
+dense,raw,3,9186,BiCGSTAB,,0.0587,breakdown
+sparse,raw,1,142,SOR (optimum),26,0.0004,converged
+sparse,raw,1,142,Steepest descent,172,0.0021,converged
+sparse,raw,1,142,Minimal residual,148,0.0018,converged
+sparse,raw,1,142,CG,,0.6879,did not converge
+sparse,raw,1,142,BiCGSTAB,,0.0010,breakdown
+sparse,raw,2,1340,SOR (optimum),81,0.0056,converged
+sparse,raw,2,1340,Steepest descent,1307,0.0615,converged
+sparse,raw,2,1340,Minimal residual,1203,0.0557,converged
+sparse,raw,2,1340,CG,,1.1006,did not converge
+sparse,raw,2,1340,BiCGSTAB,,0.0011,breakdown
+sparse,raw,3,9186,SOR (optimum),212,0.1069,converged
+sparse,raw,3,9186,Steepest descent,8563,2.5595,converged
+sparse,raw,3,9186,Minimal residual,7920,2.3575,converged
+sparse,raw,3,9186,CG,,3.8353,did not converge
+sparse,raw,3,9186,BiCGSTAB,,0.0019,breakdown
+dense,symmetrised,1,142,SOR (optimum),31,0.0013,converged
+dense,symmetrised,1,142,Steepest descent,282,0.0031,converged
+dense,symmetrised,1,142,Minimal residual,273,0.0030,converged
+dense,symmetrised,1,142,CG,30,0.0032,converged
+dense,symmetrised,1,142,BiCGSTAB,19,0.0026,converged
+dense,symmetrised,2,1340,SOR (optimum),86,0.2911,converged
+dense,symmetrised,2,1340,Steepest descent,1528,0.2318,converged
+dense,symmetrised,2,1340,Minimal residual,1450,0.2133,converged
+dense,symmetrised,2,1340,CG,72,0.0236,converged
+dense,symmetrised,2,1340,BiCGSTAB,48.5,0.0275,converged
+dense,symmetrised,3,9186,SOR (optimum),206,33.8943,converged
+dense,symmetrised,3,9186,Steepest descent,9170,175.4561,converged
+dense,symmetrised,3,9186,Minimal residual,8693,170.7521,converged
+dense,symmetrised,3,9186,CG,168,3.2534,converged
+dense,symmetrised,3,9186,BiCGSTAB,113.5,4.4162,converged

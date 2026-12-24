@@ -1,4 +1,4 @@
-"""Makes the README charts from the measured results in results/.
+"""Makes the README charts from the results in results/metrics/ and saves them to results/figures/.
 
     python make_figures.py
 """
@@ -12,7 +12,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parent
-RESULTS, FIGURES = ROOT / "results", ROOT / "figures"
+RESULTS, FIGURES = ROOT / "results" / "metrics", ROOT / "results" / "figures"
 BLUE, ORANGE, PURPLE, GREY, INK = "#257de0", "#f47230", "#8e5bd6", "#b5b5b5", "#191919"
 plt.rcParams.update({"font.size": 11, "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "#cccccc",
                      "axes.titlelocation": "left", "axes.titleweight": "bold", "text.color": INK, "axes.labelcolor": "#666666",
@@ -29,10 +29,10 @@ def tidy(ax):
     ax.set_axisbelow(True)
 
 
-def a1_convergence():
+def plot_fdm_convergence():
     """Residual history of every method on the finest grid (case iii, 351 unknowns)."""
     history = defaultdict(list)
-    for r in read("a1_residual_history_case_iii.csv"):
+    for r in read("fdm_residual_history.csv"):
         history[(r["method"], float(r["omega"]))].append(float(r["relative_residual"]))
     style = {"Jacobi": (GREY, "-"), "Gauss-Seidel": (INK, "-"), "SOR (optimal)": (ORANGE, "-")}
     sor_dashes = iter([":", "-.", "--"])          # fixed relaxation factors 1.2, 1.5, 1.8
@@ -45,13 +45,13 @@ def a1_convergence():
     ax.set(title="Finite differences, dx = 0.025, dy = 0.1", xlabel="Iteration", ylabel="‖b − Au‖ / ‖b‖", xscale="log")
     ax.legend(frameon=False, fontsize=9, title="Method (iterations)", title_fontsize=9)
     tidy(ax)
-    fig.savefig(FIGURES / "a1_convergence.png")
+    fig.savefig(FIGURES / "fdm_convergence.png")
     plt.close(fig)
 
 
-def a2_dense_vs_sparse():
+def plot_dense_vs_sparse():
     """Solve time on the 9,186-node mesh, full vs sparse storage, for the three converging solvers."""
-    rows = [r for r in read("a2_fem_solvers.csv") if r["mesh"] == "3" and r["part"] in "12" and r["status"] == "converged"]
+    rows = [r for r in read("fem_solver_comparison.csv") if r["mesh"] == "3" and r["matrix"] == "raw" and r["status"] == "converged"]
     solvers = ["SOR (optimum)", "Steepest descent", "Minimal residual"]
     t = {(r["storage"], r["solver"]): float(r["time_s"]) for r in rows}
     fig, ax = plt.subplots(figsize=(7, 3.2))
@@ -66,13 +66,13 @@ def a2_dense_vs_sparse():
     ax.set(xscale="log", xlim=(0.05, 1000), xlabel="Solve time (s, log scale)", title="FEM mesh with 9,186 nodes, same iterations")
     ax.legend(frameon=False, loc="lower right", bbox_to_anchor=(1, 1.08), ncol=2)
     tidy(ax)
-    fig.savefig(FIGURES / "a2_dense_vs_sparse.png")
+    fig.savefig(FIGURES / "dense_vs_sparse.png")
     plt.close(fig)
 
 
-def a3_openmp():
+def plot_openmp_speedup():
     """OpenMP speed-up vs threads for the largest case of each benchmark."""
-    rows = read("a3_openmp.csv")
+    rows = read("openmp_speedup.csv")
     cases = (("matvec", "5000", "Dense mat-vec, N = 5,000", BLUE), ("jacobi", "9186", "Jacobi, N = 9,186", ORANGE),
              ("cg", "9186", "CG, N = 9,186", PURPLE))
     fig, ax = plt.subplots(figsize=(6.5, 4))
@@ -90,15 +90,15 @@ def a3_openmp():
     ax.set_xticks(threads)
     ax.legend(frameon=False, fontsize=9)
     tidy(ax)
-    fig.savefig(FIGURES / "a3_openmp_speedup.png")
+    fig.savefig(FIGURES / "openmp_speedup.png")
     plt.close(fig)
 
 
-def a4_mpi():
+def plot_mpi_scaling():
     """MPI speed-up and parallel efficiency vs processes, from the raw cluster log (3 repeats per case).
     I use the fastest repeat of each case to suppress timing noise."""
     times = defaultdict(lambda: defaultdict(list))
-    for r in read("a4_mpi_timings.csv"):
+    for r in read("mpi_timings.csv"):
         times[f"{r['nx']}x{r['ny']}"][int(r["np"])].append(float(r["time_s"]))
     best = {g: {p: min(v) for p, v in t.items()} for g, t in times.items()}
     procs = sorted(best["41x41"])
@@ -119,14 +119,14 @@ def a4_mpi():
         tidy(ax)
     a.legend(frameon=False, title="Grid", fontsize=9)
     fig.tight_layout()
-    fig.savefig(FIGURES / "a4_mpi_speedup.png")
+    fig.savefig(FIGURES / "mpi_scaling.png")
     plt.close(fig)
 
 
 if __name__ == "__main__":
-    FIGURES.mkdir(exist_ok=True)
-    a1_convergence()
-    a2_dense_vs_sparse()
-    a3_openmp()
-    a4_mpi()
-    print("saved figures/")
+    FIGURES.mkdir(parents=True, exist_ok=True)
+    plot_fdm_convergence()
+    plot_dense_vs_sparse()
+    plot_openmp_speedup()
+    plot_mpi_scaling()
+    print("saved results/figures/")

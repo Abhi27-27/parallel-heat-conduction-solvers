@@ -1,6 +1,6 @@
 # Methodology
 
-This document describes each part in more detail than the [README](../README.md): the equations, the discretisation, the solvers, how the timings were taken and what the results mean.
+This document describes each study in more detail than the [README](../README.md): the equations, the discretisation, the solvers, how the timings were taken and what the results mean.
 
 ---
 
@@ -46,7 +46,7 @@ $$\omega_{opt} = \frac{2}{1 + \sqrt{1 - \rho_J^2}}, \qquad \rho_{SOR}(\omega_{op
 
 ### Implementation
 
-- `solvers.cpp` applies the stencil directly without assembling $A$. Jacobi reads only the previous iterate; Gauss-Seidel and SOR update in place, in natural (x fastest) order.
+- `stationary_solvers.cpp` applies the stencil directly without assembling $A$. Jacobi reads only the previous iterate; Gauss-Seidel and SOR update in place, in natural (x fastest) order.
 - Each method starts from $u = 0$ and stops when $\|b - Au\|_2 / \|b\|_2 < 10^{-8}$.
 - `spectral_radius.m` assembles $A$, forms each iteration matrix and computes $\max|\lambda|$ with a dense eigenvalue solver, as an independent check of the closed form.
 
@@ -157,7 +157,7 @@ At N = 5,000 the matrix is 200 MB, so the product is limited by memory bandwidth
 
 ### Jacobi and CG on the FEM matrices
 
-The FEM matrices from Part 2 are symmetrised and stored in CSR (row pointers, column indices, values). Both solvers stop at relative residual $10^{-5}$.
+The FEM matrices from the FEM study are symmetrised and stored in CSR (row pointers, column indices, values). Both solvers stop at relative residual $10^{-5}$.
 
 - **Jacobi.** Each row update reads only the previous iterate, so all rows are updated in parallel. The residual norm is accumulated in the same loop with `reduction(+:r2)`.
 - **CG.** Each iteration has one sparse matrix-vector product, three vector updates and two dot products. The dot products use `reduction(+:sum)`, and each is a point where all threads must wait.
@@ -198,7 +198,7 @@ Per iteration, each process:
 ### Experiment
 
 - **Cluster:** ParamVidya, partition `cpu`, one exclusive node per job (2 x Intel Xeon Gold 6342, 24 cores each, 2.8 GHz), Open MPI 4.1.4, `mpicc -O3`, `mpirun -np p --bind-to core` through SLURM.
-- **Runs:** 4 grids x p = 1, 2, 4, 8, 16, 32 x 3 repeats = 72 runs, all completed (`speedup_job.sh`, one SLURM job per grid, submitted by `submit_all.sh`). The raw log is `results/a4_mpi_timings.csv`.
+- **Runs:** 4 grids x p = 1, 2, 4, 8, 16, 32 x 3 repeats = 72 runs, all completed (`speedup_job.sh`, one SLURM job per grid, submitted by `submit_all.sh`). The raw log is `results/metrics/mpi_timings.csv`.
 - **Timing:** `MPI_Wtime` around the iteration loop, maximum over ranks; I take the fastest repeat. Repeats agreed within 2% (5% for 41 x 41), except one 161 x 81 serial run that was 17% slower and is excluded by taking the fastest.
 - **Metrics:** $S(p) = T_1 / T_p$ against the 1-process run of the same code, and $E(p) = S(p)/p$.
 

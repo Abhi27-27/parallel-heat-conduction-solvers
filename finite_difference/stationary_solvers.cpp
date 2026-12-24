@@ -2,9 +2,9 @@
 // u = 0 on the left, bottom and right edges, u = 1 on the top edge.
 // Each method starts from u = 0 and stops when ||b - Au|| / ||b|| < 1e-8.
 //
-// Build:  g++ -O2 -o solvers solvers.cpp
-// Run:    ./solvers 0.1 0.1                    (dx, dy)
-//         ./solvers 0.1 0.1 history.csv        also writes the residual after every iteration
+// Build:  g++ -O2 -o stationary_solvers stationary_solvers.cpp
+// Run:    ./stationary_solvers 0.1 0.1                    (dx, dy)
+//         ./stationary_solvers 0.1 0.1 history.csv        also writes the residual after every iteration
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>

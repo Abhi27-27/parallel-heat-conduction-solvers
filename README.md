@@ -4,16 +4,14 @@ Course project for High Performance Scientific Computing (CD61002), IIT Kharagpu
 
 I solved steady 2D heat conduction (the Poisson and Laplace equations) with finite differences on structured grids and finite elements on unstructured Gmsh meshes. I then compared iterative solvers, measured the effect of sparse storage, and parallelised the solvers with OpenMP on a shared-memory machine and with MPI on the ParamVidya cluster.
 
-The project has four parts, each building on the one before:
-
-| Part | Question | Method |
+| Study | Question | Method |
 |---|---|---|
-| 1. Finite differences | How do Jacobi, Gauss-Seidel and SOR converge, and why? | C++ solvers, spectral radius in Octave |
-| 2. Finite elements | Which solver works on a real FEM matrix, and what does storage cost? | Octave: SOR, steepest descent, minimal residual, CG, BiCGSTAB |
-| 3. OpenMP | How much does shared-memory parallelism help? | C++ with OpenMP, CSR storage |
-| 4. MPI | How does a domain-decomposition solver scale on a cluster? | C + MPI, SLURM study on ParamVidya, 1 to 32 processes |
+| Finite differences | How do Jacobi, Gauss-Seidel and SOR converge, and why? | C++ solvers, spectral radius in Octave |
+| Finite elements | Which solver works on a real FEM matrix, and what does storage cost? | Octave: SOR, steepest descent, minimal residual, CG, BiCGSTAB |
+| OpenMP | How much does shared-memory parallelism help? | C++ with OpenMP, CSR storage |
+| MPI | How does a domain-decomposition solver scale on a cluster? | C + MPI, SLURM study on ParamVidya, 1 to 32 processes |
 
-All timings were measured on my AMD Ryzen 7 laptop (Parts 1 and 2), an Ubuntu VirtualBox VM on the same laptop (Part 3) and the ParamVidya cluster (Part 4). The results are also saved as CSV files in [`results/`](results/). A detailed description is in [docs/methodology.md](docs/methodology.md).
+All timings were measured on my AMD Ryzen 7 laptop (finite differences and FEM solvers), an Ubuntu VirtualBox VM on the same laptop (OpenMP) and the ParamVidya cluster (MPI). The results are also saved as CSV files in [`results/metrics/`](results/metrics/). A detailed description is in [docs/methodology.md](docs/methodology.md).
 
 ---
 
@@ -41,12 +39,12 @@ flowchart LR
     B --> H[MPI strip decomposition on ParamVidya]
 ```
 
-| Part | What I do | Code |
+| Step | What I do | Code |
 |---|---|---|
-| 1 | Solve $\nabla^2 u = \sin(xy)$ on three grids with Jacobi, Gauss-Seidel and SOR at four relaxation factors; compute the spectral radius of each iteration matrix | `01_finite_difference/solvers.cpp`, `spectral_radius.m` |
-| 2 | Build three Gmsh quad meshes and their FEM systems, then solve each with five iterative solvers, in full and sparse storage, and on the symmetrised matrix | `02_fem_iterative_solvers/` |
-| 3 | Parallelise a dense matrix-vector product, and Jacobi and CG on the FEM matrices, with OpenMP | `03_openmp_parallel/` |
-| 4 | Adapt the course's MPI Jacobi solver to large grids, then run a strong-scaling study: 4 grids, 1 to 32 processes, 3 repeats each (72 runs) | `04_mpi_domain_decomposition/` |
+| 1. Finite differences | Solve $\nabla^2 u = \sin(xy)$ on three grids with Jacobi, Gauss-Seidel and SOR at four relaxation factors; compute the spectral radius of each iteration matrix | `finite_difference/` |
+| 2. FEM solvers | Build three Gmsh quad meshes and their FEM systems, then solve each with five iterative solvers, in full and sparse storage, and on the symmetrised matrix | `fem_solvers/` |
+| 3. OpenMP | Parallelise a dense matrix-vector product, and Jacobi and CG on the FEM matrices, with OpenMP | `openmp/` |
+| 4. MPI | Adapt the course's MPI Jacobi solver to large grids, then run a strong-scaling study: 4 grids, 1 to 32 processes, 3 repeats each (72 runs) | `mpi/` |
 
 ### The physics
 
@@ -62,7 +60,7 @@ Steady heat conduction with no heat generation is the Laplace equation, $\nabla^
 
 ## Results
 
-### Part 1: Finite differences
+### Finite differences
 
 $\nabla^2 u = \sin(xy)$ on the unit square, $u = 1$ on the top edge and 0 elsewhere, stopping at relative residual $10^{-8}$.
 
@@ -72,11 +70,11 @@ $\nabla^2 u = \sin(xy)$ on the unit square, $u = 1$ on the top edge and 0 elsewh
 | dx = 0.1, dy = 0.05 (171) | 772 | 392 | 260 | 125 | 93 | **55** (ω = 1.671) | 14x |
 | dx = 0.025, dy = 0.1 (351) | 2,813 | 1,410 | 938 | 463 | 115 | **102** (ω = 1.806) | **28x** |
 
-![Convergence](figures/a1_convergence.png)
+![Convergence](results/figures/fdm_convergence.png)
 
 The spectral radii match theory: $\rho_{GS} = \rho_J^2$ on every grid (for example 0.9511² = 0.9045), and at the optimum $\rho_{SOR} = \omega_{opt} - 1$.
 
-### Part 2: Finite elements and iterative solvers
+### Finite elements and iterative solvers
 
 Laplace equation on the unit square (bottom and left at 0, top and right at 1), unstructured quadrilateral meshes from Gmsh 3.0.6, relative residual $10^{-5}$ from $x_0 = 0$. The FEM systems are assembled by the course programs (`mshtofem.c`, `fem.c`) with bilinear quadrilaterals and 2 x 2 Gauss points.
 
@@ -104,11 +102,11 @@ Laplace equation on the unit square (bottom and left at 0, top and right at 1), 
 | Steepest descent | 162.6 s | 2.56 s | 64x |
 | Minimal residual | 152.8 s | 2.36 s | 65x |
 
-![Dense vs sparse](figures/a2_dense_vs_sparse.png)
+![Dense vs sparse](results/figures/dense_vs_sparse.png)
 
-SOR iterations grow roughly with $\sqrt{N}$, while steepest descent and minimal residual grow roughly with $N$. On mesh 1, times are in milliseconds and dominated by overhead, so I compare by iterations there. The full tables for all three meshes are in [`results/a2_fem_solvers.csv`](results/a2_fem_solvers.csv).
+SOR iterations grow roughly with $\sqrt{N}$, while steepest descent and minimal residual grow roughly with $N$. On mesh 1, times are in milliseconds and dominated by overhead, so I compare by iterations there. The full tables for all three meshes are in [`results/metrics/fem_solver_comparison.csv`](results/metrics/fem_solver_comparison.csv).
 
-### Part 3: OpenMP
+### OpenMP
 
 | Dense mat-vec, N | 1 thread | 2 threads | 4 threads | 8 threads |
 |---|---|---|---|---|
@@ -121,16 +119,16 @@ SOR iterations grow roughly with $\sqrt{N}$, while steepest descent and minimal 
 | Jacobi | 7.688 s | 2.413 s (3.19x) | 1.177 s (6.53x) | 1.712 s (4.49x) |
 | CG | 0.154 s | 0.081 s (1.90x) | 0.037 s (4.16x) | 0.055 s (2.80x) |
 
-![OpenMP speed-up](figures/a3_openmp_speedup.png)
+![OpenMP speed-up](results/figures/openmp_speedup.png)
 
 - For N = 50 and 500 the work takes microseconds, while starting and synchronising threads costs milliseconds, so one thread is fastest.
 - Jacobi and CG went slightly above 4x on 4 threads. I attribute this to each thread's share of the matrix fitting in cache, and to boost clocks after the single-thread baseline, so I treat those two numbers with caution. The mat-vec result (3.41x) is the cleaner measure.
 - Every case slowed down at 8 threads, because 8 threads exceed the cores given to the VM.
 - CG scales less well than Jacobi because each iteration has two dot-product reductions, each a synchronisation point. It is still 30x faster in absolute time (0.037 s vs 1.18 s on 4 threads).
 
-### Part 4: MPI on ParamVidya
+### MPI on ParamVidya
 
-Jacobi for the Laplace equation on a unit square, split into vertical strips with one per process. One exclusive node (2 x Intel Xeon Gold 6342, 48 cores), fastest of 3 runs. The raw log of all 72 runs, with SLURM job IDs, is in [`results/a4_mpi_timings.csv`](results/a4_mpi_timings.csv).
+Jacobi for the Laplace equation on a unit square, split into vertical strips with one per process. One exclusive node (2 x Intel Xeon Gold 6342, 48 cores), fastest of 3 runs. The raw log of all 72 runs, with SLURM job IDs, is in [`results/metrics/mpi_timings.csv`](results/metrics/mpi_timings.csv).
 
 The course solver stored each process's matrix as a dense array, which would need about 190 GB on one process for 961 x 161. I replaced it with the 5-point stencil it encodes, keeping the same order of floating-point operations, so iterations and results are unchanged. I also read the grid size from the command line, removed the per-iteration print and fixed the 1-process case (an extra column and a wrong left boundary value).
 
@@ -143,7 +141,7 @@ The course solver stored each process's matrix as a dense array, which would nee
 | 16 | 1.04x | 8.32x | 12.94x | 15.66x |
 | 32 | 0.81x | 9.71x | 20.85x | **29.51x** (E = 0.92) |
 
-![MPI speed-up](figures/a4_mpi_speedup.png)
+![MPI speed-up](results/figures/mpi_scaling.png)
 
 - **Problem size decides the speed-up.** On 41 x 41 one iteration takes 11 to 18 µs whatever the number of processes, so it is almost pure communication. At 32 processes it is slower than serial.
 - **Same messages, more work, higher efficiency.** 961 x 41 and 961 x 161 both have 30 columns per process at p = 32 and send the same number of messages, but 961 x 161 does 4x more work per message: efficiency 0.92 vs 0.65.
@@ -157,12 +155,12 @@ The course solver stored each process's matrix as a dense array, which would nee
 ```
 parallel-heat-conduction-solvers/
 │
-├── 01_finite_difference/
-│   ├── solvers.cpp               Jacobi, Gauss-Seidel and SOR for the Poisson problem
+├── finite_difference/
+│   ├── stationary_solvers.cpp    Jacobi, Gauss-Seidel and SOR for the Poisson problem
 │   └── spectral_radius.m         spectral radius of each iteration matrix (Octave)
 │
-├── 02_fem_iterative_solvers/
-│   ├── run_solvers.m             runs all five solvers in three storage / matrix modes
+├── fem_solvers/
+│   ├── run_solvers.m             runs all five solvers: raw dense, raw sparse, symmetrised
 │   ├── load_fem_system.m         reads Kmat.txt and Fvec.txt
 │   ├── jacobi_spectral_radius.m  Jacobi spectral radius and optimum omega
 │   ├── sor_solve.m               SOR in matrix form
@@ -172,20 +170,22 @@ parallel-heat-conduction-solvers/
 │       ├── unit_square.geo       Gmsh geometry for the quad meshes
 │       └── make_fem_systems.sh   mesh -> mshtofem.c -> fem.c -> Kmat.txt, Fvec.txt for all three meshes
 │
-├── 03_openmp_parallel/
+├── openmp/
 │   ├── matvec_omp.cpp            dense matrix-vector product, 1 to 8 threads
 │   ├── fem_solvers_omp.cpp       Jacobi and CG on the FEM matrices in CSR format
 │   ├── fem_system.hpp            reads the FEM system and builds CSR storage
 │   └── Makefile
 │
-├── 04_mpi_domain_decomposition/
+├── mpi/
 │   ├── jacobi_mpi.c              MPI Jacobi solver (course code, adapted for large grids)
 │   ├── speedup_job.sh            SLURM job: one grid on 1 to 32 processes, 3 repeats
 │   └── submit_all.sh             compiles the solver and submits the four grids
 │
-├── results/                      measured results as CSV, one file per part
-├── figures/                      charts used in this README
-├── make_figures.py               makes the charts from results/
+├── results/
+│   ├── metrics/                  results as CSV: iterations, timings, spectral radii
+│   └── figures/                  charts used in this README
+│
+├── make_figures.py               makes the charts from results/metrics/
 └── docs/methodology.md           detailed method and analysis
 ```
 
@@ -200,16 +200,16 @@ cd parallel-heat-conduction-solvers
 
 | To... | Run |
 |---|---|
-| Part 1: run the solvers on one grid | `g++ -O2 -o solvers 01_finite_difference/solvers.cpp` then `./solvers 0.025 0.1` |
-| Part 1: spectral radii | in `01_finite_difference/`: `octave --eval "spectral_radius(0.025, 0.1)"` |
-| Part 2: build the FEM systems | in `02_fem_iterative_solvers/mesh/`, with `mshtofem.c` and `fem.c` copied there: `bash make_fem_systems.sh` |
-| Part 2: compare the FEM solvers | in `02_fem_iterative_solvers/`: `octave --eval 'run_solvers("mesh/mesh3")'` |
-| Part 3: OpenMP benchmarks | in `03_openmp_parallel/`: `make`, then `./matvec_omp` and `./fem_solvers_omp ../02_fem_iterative_solvers/mesh/mesh3` |
-| Part 4: one run | `mpicc -O3 -o jacobi_mpi jacobi_mpi.c -lm` then `mpirun -np 4 ./jacobi_mpi 961 161` |
-| Part 4: scaling study | on ParamVidya, in `04_mpi_domain_decomposition/`: `./submit_all.sh` |
+| Run Jacobi, GS and SOR on one grid | in `finite_difference/`: `g++ -O2 -o stationary_solvers stationary_solvers.cpp` then `./stationary_solvers 0.025 0.1` |
+| Spectral radii of the iteration matrices | in `finite_difference/`: `octave --eval "spectral_radius(0.025, 0.1)"` |
+| Build the FEM systems | in `fem_solvers/mesh/`, with `mshtofem.c` and `fem.c` copied there: `bash make_fem_systems.sh` |
+| Compare the FEM solvers | in `fem_solvers/`: `octave --eval 'run_solvers("mesh/mesh3")'` |
+| OpenMP benchmarks | in `openmp/`: `make`, then `./matvec_omp` and `./fem_solvers_omp ../fem_solvers/mesh/mesh3` |
+| One MPI run | in `mpi/`: `mpicc -O3 -o jacobi_mpi jacobi_mpi.c -lm` then `mpirun -np 4 ./jacobi_mpi 961 161` |
+| MPI scaling study | on ParamVidya, in `mpi/`: `./submit_all.sh` |
 | Remake the charts | `pip install -r requirements.txt` then `python make_figures.py` |
 
-The FEM systems for Parts 2 and 3 are built by the course's mesh-to-FEM programs (`mshtofem.c`, `fem.c`), which were provided by the course and are not included here. I made the meshes in the Gmsh 3.0.6 GUI; `make_fem_systems.sh` builds them from the command line, which gives the same mesh 1 and nearly the same meshes 2 and 3.
+The FEM systems for the FEM and OpenMP studies are built by the course's mesh-to-FEM programs (`mshtofem.c`, `fem.c`), which were provided by the course and are not included here. I made the meshes in the Gmsh 3.0.6 GUI; `make_fem_systems.sh` builds them from the command line, which gives the same mesh 1 and nearly the same meshes 2 and 3.
 
 ---
 
@@ -218,6 +218,6 @@ The FEM systems for Parts 2 and 3 are built by the course's mesh-to-FEM programs
 - **Symmetrised FEM matrix.** Keeping $b$ unchanged makes it a different physical problem; it shows how the solvers behave on an SPD matrix, not the solution of the original problem.
 - **Finding ω.** Optimal SOR needs the Jacobi spectral radius, which needs an eigenvalue solve. That cost is not included in the SOR times.
 - **Small-case timings.** Times under a millisecond are dominated by overhead and vary between runs, so I compare iterations there.
-- **OpenMP in a VM.** Part 3 ran in VirtualBox, so absolute times, the drop at 8 threads and the superlinear Jacobi speed-up partly reflect the VM, not the code alone.
+- **OpenMP in a VM.** The OpenMP study ran in VirtualBox, so absolute times, the drop at 8 threads and the superlinear Jacobi speed-up partly reflect the VM, not the code alone.
 - **Timings depend on the machine.** Rerunning on other hardware gives different times and speed-ups.
 - **One-dimensional decomposition.** Strips favour wide grids. A 2D block decomposition would send shorter messages on grids like 161 x 81.

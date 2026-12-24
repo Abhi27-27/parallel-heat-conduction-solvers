@@ -1,4 +1,4 @@
-// Reads the FEM system (Kmat.txt, Fvec.txt) from Assignment 2 and stores A in CSR format.
+// Reads the FEM system (Kmat.txt, Fvec.txt) built in fem_solvers/mesh/ and stores A in CSR format.
 // Kmat.txt may hold the full N x N matrix or (row, column, value) triplets, with or without a
 // size line and with 0- or 1-based indices; the layout is detected from the number of values.
 #pragma once

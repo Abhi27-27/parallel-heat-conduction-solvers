@@ -5,7 +5,7 @@ function spectral_radius(dx, dy)
   nx = round(1/dx) - 1; ny = round(1/dy) - 1; cx = 1/dx^2; cy = 1/dy^2;
   Tx = spdiags(ones(nx,1)*[-1 2 -1], -1:1, nx, nx) * cx;
   Ty = spdiags(ones(ny,1)*[-1 2 -1], -1:1, ny, ny) * cy;
-  A = full(kron(speye(ny), Tx) + kron(Ty, speye(nx)));   % same node order as solvers.cpp (x fastest)
+  A = full(kron(speye(ny), Tx) + kron(Ty, speye(nx)));   % same node order as stationary_solvers.cpp (x fastest)
   D = diag(diag(A)); E = -tril(A, -1); F = -triu(A, 1);
   rhoJ = max(abs(eig(D \ (E + F))));
   wopt = 2 / (1 + sqrt(1 - rhoJ^2));
